@@ -1,0 +1,50 @@
+name: projeto-mensageria
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: "Coti@2026"
+    ports:
+      - "1434:1433"
+    volumes:
+      - sqlserver-dados:/var/opt/mssql
+    networks:
+      - mensageria
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: coti
+      RABBITMQ_DEFAULT_PASS: coti
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-dados:/var/lib/rabbitmq
+    networks:
+      - mensageria
+
+  mailpit:
+    image: axllent/mailpit:latest
+    environment:
+      MP_DATABASE: /data/mailpit.db
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    volumes:
+      - mailpit-dados:/data
+    networks:
+      - mensageria
+
+volumes:
+  sqlserver-dados:
+  rabbitmq-dados:
+  mailpit-dados:
+
+networks:
+  mensageria:
+    driver: bridge
